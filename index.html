@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evde Karşılaştırma Oyunu</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=boska@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+      --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2; --color-surface: #fbfbf9; --color-surface-2: #f3f0ec; --color-border: #d4d1ca;
+      --color-text: #28251d; --color-text-muted: #6f6d67; --color-primary: #01696f; --color-primary-hover: #0c4e54;
+      --color-success: #437a22; --color-warning: #da7101; --color-blue: #006494;
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.06); --shadow-md: 0 8px 24px rgba(0,0,0,.08);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --font-display: 'Boska', Georgia, serif;
+      --font-body: 'Satoshi', Inter, sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #22211f; --color-border: #393836;
+      --color-text: #ece8de; --color-text-muted: #b4b0a7; --color-primary: #4f98a3; --color-primary-hover: #6eb3bd;
+      --color-success: #85c165; --color-warning: #fdab43; --color-blue: #7eb8e6;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.2); --shadow-md: 0 8px 24px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top right, rgba(1,105,111,0.08), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(218,113,1,0.08), transparent 30%),
+        var(--color-bg);
+      padding: var(--space-6);
+    }
+    h1, h2, h3 { line-height: 1.15; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1250px; margin: 0 auto; display: grid; gap: var(--space-6); }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+      padding: var(--space-4) var(--space-5); box-shadow: var(--shadow-sm);
+    }
+    .logo-wrap { display: flex; align-items: center; gap: var(--space-3); }
+    .logo { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(1,105,111,0.12); color: var(--color-primary); }
+    .logo svg { width: 30px; height: 30px; }
+    .title h1 { font-family: var(--font-display); font-size: var(--text-xl); }
+    .title p { color: var(--color-text-muted); font-size: var(--text-sm); max-width: 60ch; }
+    .controls { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+    .icon-btn, .pill-btn, .choice-btn, .check-btn, .next-btn, .small-btn {
+      border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+      border-radius: var(--radius-full); transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition);
+    }
+    .icon-btn:hover, .pill-btn:hover, .choice-btn:hover, .check-btn:hover, .next-btn:hover, .small-btn:hover { transform: translateY(-1px); }
+    .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; }
+    .pill-btn, .small-btn { padding: 0.7rem 1rem; }
+    .small-btn { font-size: var(--text-sm); }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: var(--space-6); }
+    .panel {
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+      padding: var(--space-5); box-shadow: var(--shadow-md);
+    }
+    .panel h2 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+    .panel-intro { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: var(--space-4); }
+    .house {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "living living" "garden cage";
+      gap: var(--space-4); min-height: 560px;
+    }
+    .zone {
+      position: relative; overflow: hidden; border-radius: var(--radius-xl); border: 1px solid var(--color-border);
+      background: var(--color-surface-2); padding: var(--space-4); min-height: 220px;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .zone.active { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(1,105,111,0.18); transform: translateY(-2px); }
+    .zone h3 { font-size: var(--text-base); margin-bottom: var(--space-1); }
+    .zone .place-note { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .living { grid-area: living; min-height: 280px; background: linear-gradient(180deg, rgba(218,113,1,0.07), var(--color-surface)); }
+    .garden { grid-area: garden; background: linear-gradient(180deg, rgba(67,122,34,0.10), var(--color-surface)); }
+    .cagezone { grid-area: cage; background: linear-gradient(180deg, rgba(0,100,148,0.08), var(--color-surface)); }
+    .sofa { position: absolute; left: 14%; right: 12%; bottom: 18%; height: 78px; background: #c98a63; border-radius: 26px 26px 18px 18px; border: 2px solid rgba(0,0,0,.08); box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); }
+    .sofa::before, .sofa::after { content: ""; position: absolute; top: 12px; width: 28%; height: 48px; background: rgba(255,255,255,.16); border-radius: 16px; }
+    .sofa::before { left: 6%; } .sofa::after { right: 6%; }
+    .grass { position: absolute; bottom: 0; left: 0; right: 0; height: 42%; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(87,149,81,0.16)); }
+    .cage { position: absolute; inset: auto 13% 14% 13%; height: 130px; border: 4px solid #8a8e95; border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(0,0,0,.04)); }
+    .cage::before { content: ""; position: absolute; inset: 8px; background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(138,142,149,.65) 14px 18px); border-radius: 10px; }
+    .cage::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 14px; height: 18px; background: #d8ba7a; border-radius: 999px; }
+    .animal { position: absolute; display: grid; justify-items: center; gap: 6px; cursor: pointer; background: transparent; border: none; text-align: center; }
+    .animal .emoji {
+      width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; font-size: 2.3rem;
+      background: rgba(255,255,255,0.6); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .animal:hover .emoji, .animal.selected .emoji { transform: translateY(-4px) scale(1.04); box-shadow: var(--shadow-md); border-color: var(--color-primary); }
+    .animal .label { font-size: var(--text-sm); font-weight: 700; background: rgba(255,255,255,0.7); padding: 0.2rem 0.55rem; border-radius: var(--radius-full); border: 1px solid var(--color-border); }
+    .dog { left: 12%; bottom: 12%; }
+    .cat { left: 46%; bottom: calc(18% + 64px); }
+    .hamster { right: 28%; bottom: 22%; z-index: 2; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+    .stat-card { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3); }
+    .stat-card .k { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-muted); }
+    .stat-card .v { font-size: var(--text-lg); font-weight: 700; }
+    .animal-tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
+    .pill-btn.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    .sentence-box, .task-box, .feedback-box, .legend-box, .challenge-box { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); margin-top: var(--space-4); }
+    .sentence-box h3, .task-box h3, .challenge-box h3 { margin-bottom: var(--space-2); font-size: var(--text-base); }
+    .sentence-output { min-height: 70px; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); border: 1px dashed var(--color-border); font-size: var(--text-lg); font-weight: 700; }
+    .sentence-helper { margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
+    .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+    .choice-btn { padding: 0.9rem 1rem; border-radius: var(--radius-lg); text-align: left; }
+    .choice-btn.selected { border-color: var(--color-primary); background: rgba(1,105,111,0.10); }
+    .choice-btn.correct { border-color: var(--color-success); background: rgba(67,122,34,0.12); }
+    .choice-btn.wrong { border-color: #b23c3c; background: rgba(178,60,60,0.10); }
+    .task-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap; }
+    .check-btn, .next-btn { padding: 0.85rem 1.2rem; font-weight: 700; }
+    .check-btn { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    .feedback-box { min-height: 82px; display: flex; align-items: center; }
+    .feedback-box.good { border-color: var(--color-success); }
+    .feedback-box.try { border-color: var(--color-warning); }
+    .challenge-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px dashed var(--color-border); }
+    .challenge-item:last-child { border-bottom: none; }
+    .challenge-answer { color: var(--color-primary); font-weight: 700; display: none; }
+    .challenge-item.show .challenge-answer { display: inline; }
+    .teacher-notes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .teacher-notes ul { padding-left: 1.1rem; color: var(--color-text-muted); }
+    .teacher-notes li + li { margin-top: .45rem; }
+    .badge-row { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+    .badge { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .7rem; border-radius: var(--radius-full); background: rgba(1,105,111,0.12); border: 1px solid rgba(1,105,111,0.22); font-size: var(--text-sm); font-weight: 700; }
+    .score { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 700; }
+    .footer-note { text-align: center; color: var(--color-text-muted); font-size: var(--text-sm); padding-bottom: var(--space-4); }
+    @media (max-width: 980px) { .grid, .teacher-notes { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      body { padding: var(--space-3); }
+      .panel { padding: var(--space-4); }
+      .house { grid-template-columns: 1fr; grid-template-areas: "living" "garden" "cage"; min-height: auto; }
+      .choice-grid, .stats-grid { grid-template-columns: 1fr; }
+      .cat { left: 40%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="logo-wrap">
+        <div class="logo" aria-label="Ev logosu">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 30 32 12l22 18" />
+            <path d="M18 27v24h28V27" />
+            <path d="M28 51V37h8v14" />
+            <circle cx="45" cy="21" r="4" />
+          </svg>
+        </div>
+        <div class="title">
+          <h1>Evde Karşılaştırma Oyunu</h1>
+          <p>Başlangıç düzeyi için: <strong>-DAki / -ki</strong>, yer bildiren yapılar, karşılaştırmalar ve üstünlükler birlikte çalışılsın.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="score" id="scoreText">Puan: 0 / 0</div>
+        <button class="small-btn" id="hintBtn">İpucu göster</button>
+        <button class="icon-btn" id="themeToggle" aria-label="Temayı değiştir">☾</button>
+      </div>
+    </header>
+    <main class="grid">
+      <section class="panel">
+        <h2>Ev haritası</h2>
+        <p class="panel-intro">Öğrenci önce hayvanı seçer, sonra bulunduğu yeri fark eder ve sıfatları karşılaştırma cümlesine taşır.</p>
+        <div class="house">
+          <div class="zone living" id="zone-living">
+            <h3>Salon</h3>
+            <p class="place-note">Koltuğun üstünde Tırmık var.</p>
+            <div class="sofa" aria-hidden="true"></div>
+            <button class="animal cat" data-animal="cat" aria-label="Tırmık'ı seç"><span class="emoji">🐈</span><span class="label">Tırmık</span></button>
+          </div>
+          <div class="zone garden" id="zone-garden">
+            <h3>Bahçe</h3>
+            <p class="place-note">Bahçede Gofret var.</p>
+            <div class="grass" aria-hidden="true"></div>
+            <button class="animal dog" data-animal="dog" aria-label="Gofret'i seç"><span class="emoji">🐕</span><span class="label">Gofret</span></button>
+          </div>
+          <div class="zone cagezone" id="zone-cage">
+            <h3>Kafes köşesi</h3>
+            <p class="place-note">Kafesin içinde Ekmek var.</p>
+            <div class="cage" aria-hidden="true"></div>
+            <button class="animal hamster" data-animal="hamster" aria-label="Ekmek'i seç"><span class="emoji">🐹</span><span class="label">Ekmek</span></button>
+          </div>
+        </div>
+        <div class="legend-box">
+          <h3>Cümle kalıbı</h3>
+          <div class="badge-row">
+            <span class="badge">Bahçe + de + ki = bahçedeki</span>
+            <span class="badge">Koltuğun üstü + nde + ki = koltuğun üstündeki</span>
+            <span class="badge">Kafesin içi + nde + ki = kafesin içindeki</span>
+          </div>
+        </div>
+        <div class="sentence-box">
+          <h3>Seçilen hayvan</h3>
+          <div class="sentence-output" id="sentenceOutput">Bir hayvan seçin.</div>
+          <p class="sentence-helper" id="sentenceHelper">Örnek: Bahçedeki köpek daha büyük.</p>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Karşılaştırma bilgileri</h2>
+        <p class="panel-intro">Sayılar kolay karşılaştırılsın diye sade ve sınıf içi kullanım için uygun tutuldu.</p>
+        <div class="animal-tabs" id="animalTabs"></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="task-box">
+          <h3>Görev</h3>
+          <p id="taskPrompt">Sorular yükleniyor...</p>
+          <div class="choice-grid" id="choiceGrid"></div>
+          <div class="task-actions">
+            <button class="check-btn" id="checkBtn">Kontrol et</button>
+            <button class="next-btn" id="nextBtn">Yeni soru</button>
+          </div>
+        </div>
+        <div class="feedback-box" id="feedbackBox">Bir cevap seçin.</div>
+        <div class="challenge-box">
+          <h3>Ek konuşma görevleri</h3>
+          <div id="challengeList"></div>
+        </div>
+      </section>
+    </main>
+    <section class="panel">
+      <h2>Öğretmen notları</h2>
+      <div class="teacher-notes">
+        <div>
+          <p class="panel-intro">Bu etkinlikte önce konumu hatırlatıp sonra sıfatı karşılaştırmaya bağlayabilirsiniz.</p>
+          <ul>
+            <li>Adım 1: Öğrenciye “Nerede?” sorusunu sorun.</li>
+            <li>Adım 2: “Hangi hayvan?” yerine tam ad öbeği isteyin: <em>bahçedeki köpek</em>.</li>
+            <li>Adım 3: “Daha / en” ile cümleyi tamamlatın.</li>
+            <li>Adım 4: İki hayvanı ve iki yeri birlikte kullandırın.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="panel-intro">Hazır üretim kalıpları:</p>
+          <ul>
+            <li>Bahçedeki köpek koltuğun üstündeki kediden daha ağır.</li>
+            <li>Kafesin içindeki hamster en küçük hayvan.</li>
+            <li>Koltuğun üstündeki kedi bahçedeki köpekten daha hızlı.</li>
+            <li>Bahçedeki köpek en gürültülü hayvan.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">Hazırlayan etkinlik: karşılaştırma + üstünlük + yer bildiren yapıların birleşik kullanımı.</p>
+  </div>
+  <script>
+    const animals = {
+      dog: { key: 'dog', name: 'Gofret', noun: 'köpek', emoji: '🐕', location: 'bahçedeki', zone: 'zone-garden', stats: { ağırlık: '18 kg', hız: '32 km/s', uyku: '10 saat', ses: '8/10' } },
+      cat: { key: 'cat', name: 'Tırmık', noun: 'kedi', emoji: '🐈', location: 'koltuğun üstündeki', zone: 'zone-living', stats: { ağırlık: '4 kg', hız: '40 km/s', uyku: '13 saat', ses: '4/10' } },
+      hamster: { key: 'hamster', name: 'Ekmek', noun: 'hamster', emoji: '🐹', location: 'kafesin içindeki', zone: 'zone-cage', stats: { ağırlık: '0.2 kg', hız: '6 km/s', uyku: '14 saat', ses: '2/10' } }
+    };
+    const questions = [
+      { prompt: 'Doğru cümleyi seçin: En ağır hayvan hangisi?', choices: ['Bahçedeki köpek en ağır hayvan.','Kafesin içindeki hamster en ağır hayvan.','Koltuğun üstündeki kedi en ağır hayvan.','Koltuğun üstündeki kedi bahçedeki köpekten daha ağır.'], answer: 0, explanation: 'Gofret 18 kg. Bu yüzden en ağır hayvan bahçedeki köpek.' },
+      { prompt: 'Doğru cümleyi seçin: En küçük hayvan hangisi?', choices: ['Bahçedeki köpek en küçük hayvan.','Koltuğun üstündeki kedi kafesin içindeki hamsterden daha küçük.','Kafesin içindeki hamster en küçük hayvan.','Koltuğun üstündeki kedi en küçük hayvan.'], answer: 2, explanation: 'Ekmek 0.2 kg. O yüzden en küçük hayvan hamster.' },
+      { prompt: 'Doğru cümleyi seçin: En hızlı hayvan hangisi?', choices: ['Koltuğun üstündeki kedi en hızlı hayvan.','Bahçedeki köpek en hızlı hayvan.','Kafesin içindeki hamster en hızlı hayvan.','Bahçedeki köpek koltuğun üstündeki kediden daha hızlı.'], answer: 0, explanation: 'Tırmık 40 km/s ile en hızlı hayvan.' },
+      { prompt: 'Hangisi doğru?', choices: ['Bahçedeki köpek kafesin içindeki hamsterden daha sessiz.','Kafesin içindeki hamster bahçedeki köpekten daha sessiz.','Koltuğun üstündeki kedi bahçedeki köpekten daha gürültülü.','Bahçedeki köpek en sessiz hayvan.'], answer: 1, explanation: 'Ses puanı en düşük olan Ekmek. Yani hamster daha sessiz.' },
+      { prompt: 'Hangisi doğru?', choices: ['Kafesin içindeki hamster en az uyuyan hayvan.','Koltuğun üstündeki kedi bahçedeki köpekten daha az uyuyor.','Bahçedeki köpek en az uyuyan hayvan.','Bahçedeki köpek koltuğun üstündeki kediden daha çok uyuyor.'], answer: 2, explanation: 'Gofret 10 saat uyuyor. Bu sayı diğerlerinden daha az.' },
+      { prompt: 'Boşluğu tamamlayan en iyi seçenek hangisi? “_____ kedi, kafesin içindeki hamsterden daha ağır.”', choices: ['Bahçedeki','Koltuğun üstündeki','Kafesin içindeki','Bahçedede ki'], answer: 1, explanation: 'Doğru tamlama: koltuğun üstündeki kedi.' }
+    ];
+    const challenges = [
+      ['İki hayvan seç ve “daha hızlı” cümlesi kur.', 'Koltuğun üstündeki kedi, bahçedeki köpekten daha hızlı.'],
+      ['En sessiz hayvanla ilgili bir üstünlük cümlesi kur.', 'Kafesin içindeki hamster en sessiz hayvan.'],
+      ['“daha ağır” kullanarak köpek ve kediyi karşılaştır.', 'Bahçedeki köpek, koltuğun üstündeki kediden daha ağır.'],
+      ['“en çok uyuyan” ifadesiyle bir cümle kur.', 'Kafesin içindeki hamster en çok uyuyan hayvan.']
+    ];
+    const sentenceOutput = document.getElementById('sentenceOutput');
+    const sentenceHelper = document.getElementById('sentenceHelper');
+    const animalTabs = document.getElementById('animalTabs');
+    const statsGrid = document.getElementById('statsGrid');
+    const choiceGrid = document.getElementById('choiceGrid');
+    const taskPrompt = document.getElementById('taskPrompt');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const scoreText = document.getElementById('scoreText');
+    const challengeList = document.getElementById('challengeList');
+    const hintBtn = document.getElementById('hintBtn');
+    let selectedAnimal = 'dog';
+    let currentQuestion = 0;
+    let selectedChoice = null;
+    let score = 0;
+    let answered = 0;
+    function renderAnimalTabs() {
+      animalTabs.innerHTML = Object.values(animals).map(a => `<button class="pill-btn ${selectedAnimal === a.key ? 'active' : ''}" data-tab="${a.key}">${a.emoji} ${a.name}</button>`).join('');
+      animalTabs.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => { selectedAnimal = btn.dataset.tab; renderAll(); }));
+    }
+    function renderStats() {
+      const a = animals[selectedAnimal];
+      statsGrid.innerHTML = `<div class="stat-card"><div class="k">Hayvan</div><div class="v">${a.location} ${a.noun}</div></div><div class="stat-card"><div class="k">Adı</div><div class="v">${a.name}</div></div>${Object.entries(a.stats).map(([k,v]) => `<div class="stat-card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}`;
+    }
+    function renderSentence() {
+      const a = animals[selectedAnimal];
+      const sampleByAnimal = { dog: 'Bahçedeki köpek en ağır hayvan.', cat: 'Koltuğun üstündeki kedi bahçedeki köpekten daha hızlı.', hamster: 'Kafesin içindeki hamster en küçük hayvan.' };
+      sentenceOutput.textContent = `${a.location} ${a.noun}`;
+      sentenceHelper.textContent = sampleByAnimal[selectedAnimal];
+      document.querySelectorAll('.animal').forEach(btn => btn.classList.toggle('selected', btn.dataset.animal === selectedAnimal));
+      document.querySelectorAll('.zone').forEach(z => z.classList.remove('active'));
+      document.getElementById(a.zone).classList.add('active');
+    }
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      selectedChoice = null;
+      taskPrompt.textContent = q.prompt;
+      feedbackBox.textContent = 'Bir cevap seçin.';
+      feedbackBox.className = 'feedback-box';
+      choiceGrid.innerHTML = q.choices.map((choice, i) => `<button class="choice-btn" data-choice="${i}">${choice}</button>`).join('');
+      choiceGrid.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+        selectedChoice = Number(btn.dataset.choice);
+        choiceGrid.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      }));
+    }
+    function updateScore() { scoreText.textContent = `Puan: ${score} / ${answered}`; }
+    function renderChallenges() {
+      challengeList.innerHTML = challenges.map(([q,a], i) => `<div class="challenge-item" id="challenge-${i}"><span>${q}</span><div><button class="small-btn" data-reveal="${i}">Cevabı göster</button> <span class="challenge-answer">${a}</span></div></div>`).join('');
+      challengeList.querySelectorAll('[data-reveal]').forEach(btn => btn.addEventListener('click', () => document.getElementById(`challenge-${btn.dataset.reveal}`).classList.toggle('show')));
+    }
+    function renderAll() { renderAnimalTabs(); renderStats(); renderSentence(); }
+    document.querySelectorAll('.animal').forEach(btn => btn.addEventListener('click', () => { selectedAnimal = btn.dataset.animal; renderAll(); }));
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      const q = questions[currentQuestion];
+      if (selectedChoice === null) { feedbackBox.textContent = 'Önce bir seçenek seçin.'; feedbackBox.className = 'feedback-box try'; return; }
+      answered += 1;
+      const buttons = choiceGrid.querySelectorAll('.choice-btn');
+      buttons.forEach((btn, i) => { if (i === q.answer) btn.classList.add('correct'); else if (i === selectedChoice) btn.classList.add('wrong'); });
+      if (selectedChoice === q.answer) { score += 1; feedbackBox.textContent = `Doğru! ${q.explanation}`; feedbackBox.className = 'feedback-box good'; }
+      else { feedbackBox.textContent = `Tekrar bakalım. ${q.explanation}`; feedbackBox.className = 'feedback-box try'; }
+      updateScore();
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => { currentQuestion = (currentQuestion + 1) % questions.length; renderQuestion(); });
+    hintBtn.addEventListener('click', () => {
+      const hints = ['İpucu: “en” varsa bütün hayvanlar düşünülür.','İpucu: Önce yeri söyle, sonra hayvanı söyle.','İpucu: “daha” için iki hayvan gerekir.'];
+      feedbackBox.textContent = hints[Math.floor(Math.random() * hints.length)]; feedbackBox.className = 'feedback-box';
+    });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const root = document.documentElement; const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next); document.getElementById('themeToggle').textContent = next === 'dark' ? '☀' : '☾';
+    });
+    renderChallenges(); renderAll(); renderQuestion(); updateScore();
+  </script>
+</body>
+</html>
